@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum BusinessRole {
+  OWNER
+  MANAGER
+  STAFF
+}
+
+enum WalletTransactionType {
+  PURCHASE
+  REDEEM
+  REFUND
+  ADJUSTMENT
+  BONUS
+  EXPIRY
+}
+
+model User {
+  id                String            @id @default(cuid())
+  phoneNumber       String            @unique
+  passwordHash      String
+  name              String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  ownedBusinesses   Business[]        @relation("BusinessOwner")
+  memberships       BusinessMember[]
+  wallets           Wallet[]
+  actorTransactions WalletTransaction[] @relation("TransactionActor")
+  loginAttempts     LoginAttempt[]
+}
+
+model Business {
+  id           String              @id @default(cuid())
+  name         String
+  ownerId      String
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  owner        User                @relation("BusinessOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  members      BusinessMember[]
+  wallets      Wallet[]
+  transactions WalletTransaction[]
+}
+
+model BusinessMember {
+  id         String       @id @default(cuid())
+  businessId String
+  userId     String
+  role       BusinessRole
+  createdAt  DateTime     @default(now())
+  business   Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([businessId, userId])
+}
+
+model Wallet {
+  id           String              @id @default(cuid())
+  businessId   String
+  userId       String
+  publicCode   String              @unique
+  balance      Int                 @default(0)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  business     Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions WalletTransaction[]
+
+  @@unique([businessId, userId])
+}
+
+model WalletTransaction {
+  id          String                @id @default(cuid())
+  walletId    String
+  businessId  String
+  actorUserId String?
+  type        WalletTransactionType
+  amount      Int
+  balanceAfter Int
+  note        String?
+  createdAt   DateTime              @default(now())
+  wallet      Wallet                @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  business    Business              @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  actorUser   User?                 @relation("TransactionActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([walletId, createdAt])
+  @@index([businessId, createdAt])
+}
+
+model LoginAttempt {
+  id          String   @id @default(cuid())
+  phoneNumber String
+  success     Boolean
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([phoneNumber, createdAt])
+}
