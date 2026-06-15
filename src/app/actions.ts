@@ -16,7 +16,7 @@ import {
   refundCredits,
   registerUser
 } from "@/lib/data";
-import { requireBusinessMember, requireBusinessRole, requireUser } from "@/lib/auth";
+import { requireBusinessMember, requireBusinessRole, requireStaffUser, requireUser } from "@/lib/auth";
 
 function readString(formData: FormData, key: string) {
   return String(formData.get(key) || "");
@@ -58,7 +58,7 @@ export async function loginStaffAction(formData: FormData) {
     const membershipCount = await (await import("@/lib/prisma")).prisma.businessMember.count({
       where: { userId: user.id }
     });
-    if (membershipCount === 0) {
+    if (membershipCount === 0 && !user.isSuperAdmin) {
       await logout();
       throw new Error("This account is not assigned to any business.");
     }
@@ -75,7 +75,7 @@ export async function logoutAction() {
 }
 
 export async function createBusinessAction(formData: FormData) {
-  const user = await requireUser();
+  const user = await requireStaffUser();
   try {
     const business = await createBusiness(readString(formData, "name"), user.id);
     revalidatePath("/staff/dashboard");
@@ -165,7 +165,7 @@ export async function redeemCreditsAction(formData: FormData) {
 
 export async function refundCreditsAction(formData: FormData) {
   const businessId = readString(formData, "businessId");
-  const { user } = await requireBusinessRole(businessId, [BusinessRole.OWNER, BusinessRole.MANAGER]);
+  const { user } = await requireBusinessRole(businessId, [BusinessRole.OWNER]);
   try {
     await refundCredits(
       readString(formData, "walletId"),
@@ -184,7 +184,7 @@ export async function refundCreditsAction(formData: FormData) {
 
 export async function adjustCreditsAction(formData: FormData) {
   const businessId = readString(formData, "businessId");
-  const { user } = await requireBusinessRole(businessId, [BusinessRole.OWNER, BusinessRole.MANAGER]);
+  const { user } = await requireBusinessRole(businessId, [BusinessRole.OWNER]);
   try {
     await adjustCredits(
       readString(formData, "walletId"),

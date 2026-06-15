@@ -5,10 +5,13 @@ Tokenly is a working MVP for a digital carnival credit wallet built with Next.js
 ## Features
 
 - Customer phone number and password registration/login
-- Staff, manager, and owner business roles
+- Separate customer login and staff login
+- Staff, owner, and superadmin access model
 - Server-only wallet mutations for add, redeem, refund, and adjustment flows
+- Customer wallet QR codes and browser-based QR scanning on the redeem screen
 - Transaction audit trail on every balance change
 - Business dashboard with basic daily stats
+- Transaction history clearly shows which staff member processed each change
 - Seeded demo users and sample transactions
 
 ## Stack
@@ -74,6 +77,7 @@ npm run dev
 - Owner: `+6590000001` / `password12345`
 - Staff: `+6590000002` / `password12345`
 - Customer: `+6590000003` / `password12345`
+- Superadmin: `+6590000004` / `password12345`
 
 ## Important routes
 
@@ -93,12 +97,13 @@ npm run dev
 - Login attempts are recorded and basic lockout is applied after repeated failures.
 - Customer wallet page checks ownership before returning data.
 - Staff actions require business membership and role checks.
+- Superadmin can inspect all businesses, customers, staff accounts, and recent wallet activity.
 
 ## Known prototype limitations
 
-- No QR image renderer yet; the wallet public code is shown as the scan/share token.
+- QR rendering uses a hosted QR image service for the prototype.
+- Browser QR scanning depends on camera permissions and `BarcodeDetector` support.
 - No SMS or password reset flow.
-- No camera scanning UI for wallet lookup.
 - Team member removal UI is not implemented yet; role assignment and updates are implemented.
 - The manual checklist is provided instead of a full automated integration test suite.
 
@@ -111,3 +116,9 @@ npm run test:checklist
 ```
 
 This prints the verification flow for the MVP.
+
+
+Use these demo accounts:
+Owner: +6590000001 / password12345
+Staff: +6590000002 / password12345
+Customer: +6590000003 / password12345

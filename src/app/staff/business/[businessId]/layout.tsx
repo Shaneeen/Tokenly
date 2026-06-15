@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackButton } from "@/components/back-button";
 import { PageShell } from "@/components/ui";
 import { requireBusinessMember } from "@/lib/auth";
 
@@ -23,18 +24,29 @@ export default async function BusinessLayout({
   return (
     <PageShell>
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
-        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="sticky top-3 z-10 rounded-[28px] border border-white/70 bg-white/88 p-4 shadow-[0_20px_50px_-28px_rgba(15,23,42,0.3)] backdrop-blur-sm sm:p-5">
           <div className="flex flex-col gap-3">
-            <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-slate-500">{membership.role}</p>
-              <h1 className="text-2xl font-bold text-slate-950">{membership.business.name}</h1>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] text-blue-600">{membership.role}</p>
+                <h1 className="text-2xl font-bold text-slate-950">{membership.business.name}</h1>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <BackButton fallbackHref="/staff/dashboard" label="Back" />
+                <Link
+                  href="/staff/dashboard"
+                  className="rounded-2xl border border-blue-100 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-blue-50"
+                >
+                  All businesses
+                </Link>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
               {links.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700"
+                  className="whitespace-nowrap rounded-2xl border border-blue-100 bg-blue-50/70 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-blue-300 hover:bg-blue-50"
                 >
                   {link.label}
                 </Link>

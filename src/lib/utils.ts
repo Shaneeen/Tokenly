@@ -1,3 +1,4 @@
+import { WalletTransactionType } from "@prisma/client";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -34,6 +35,40 @@ export function formatDateTime(date: Date) {
     dateStyle: "medium",
     timeStyle: "short"
   }).format(date);
+}
+
+export function formatTransactionType(type: WalletTransactionType) {
+  switch (type) {
+    case WalletTransactionType.PURCHASE:
+      return "Credit top-up";
+    case WalletTransactionType.REDEEM:
+      return "Credit redemption";
+    case WalletTransactionType.REFUND:
+      return "Credit refund";
+    case WalletTransactionType.ADJUSTMENT:
+      return "Manual balance adjustment";
+    case WalletTransactionType.BONUS:
+      return "Bonus credits";
+    case WalletTransactionType.EXPIRY:
+      return "Expired credits";
+    default:
+      return type;
+  }
+}
+
+export function formatSignedCredits(amount: number) {
+  const label = formatCredits(Math.abs(amount));
+  return `${amount > 0 ? "+" : "-"}${label}`;
+}
+
+export function getWalletQrValue(publicCode: string, appUrl?: string) {
+  const baseUrl = appUrl?.replace(/\/$/, "");
+  return baseUrl ? `${baseUrl}/customer/wallet/${publicCode}` : publicCode;
+}
+
+export function getWalletQrImageUrl(publicCode: string, appUrl?: string) {
+  const payload = encodeURIComponent(getWalletQrValue(publicCode, appUrl));
+  return `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${payload}`;
 }
 
 export function generateWalletCode() {

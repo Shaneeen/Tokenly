@@ -82,8 +82,42 @@ export async function requireUser() {
   return user;
 }
 
-export async function requireBusinessMember(businessId: string) {
+export async function requireStaffUser() {
   const user = await requireUser();
+  if (user.isSuperAdmin || user.memberships.length > 0) {
+    return user;
+  }
+  redirect("/staff/login?error=This account does not have staff access.");
+}
+
+export async function requireSuperAdmin() {
+  const user = await requireUser();
+  if (!user.isSuperAdmin) {
+    redirect("/staff/dashboard?error=Superadmin access required.");
+  }
+  return user;
+}
+
+export async function requireBusinessMember(businessId: string) {
+  const user = await requireStaffUser();
+  if (user.isSuperAdmin) {
+    const business = await prisma.business.findUnique({
+      where: { id: businessId }
+    });
+
+    if (!business) {
+      redirect("/staff/dashboard?error=Business not found.");
+    }
+
+    return {
+      user,
+      membership: {
+        business,
+        role: "SUPERADMIN" as const
+      }
+    };
+  }
+
   const membership = await prisma.businessMember.findUnique({
     where: {
       businessId_userId: {
@@ -106,7 +140,11 @@ export async function requireBusinessMember(businessId: string) {
 export async function requireBusinessRole(businessId: string, allowedRoles: BusinessRole[]) {
   const { user, membership } = await requireBusinessMember(businessId);
 
-  if (!allowedRoles.includes(membership.role)) {
+  if (user.isSuperAdmin) {
+    return { user, membership };
+  }
+
+  if (!("role" in membership) || !allowedRoles.includes(membership.role)) {
     redirect(`/staff/business/${businessId}?error=You do not have access to that action.`);
   }
 

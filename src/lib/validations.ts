@@ -27,7 +27,7 @@ export const businessSchema = z.object({
 export const memberSchema = z.object({
   businessId: z.string().min(1),
   phoneNumber: phoneSchema,
-  role: z.nativeEnum(BusinessRole)
+  role: z.enum([BusinessRole.OWNER, BusinessRole.STAFF])
 });
 
 export const walletLookupSchema = z.object({

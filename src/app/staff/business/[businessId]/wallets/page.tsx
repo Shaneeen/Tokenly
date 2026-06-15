@@ -1,4 +1,5 @@
 import { getOrCreateWalletAction } from "@/app/actions";
+import { QrCodeCard } from "@/components/qr-code-card";
 import { Card, ErrorBanner, Input, Label, SubmitButton, SuccessBanner } from "@/components/ui";
 import { requireBusinessMember } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -37,16 +38,18 @@ export default async function WalletLookupPage({
       <Card className="space-y-4">
         <h2 className="text-lg font-semibold text-slate-950">Wallet result</h2>
         {selectedWallet ? (
-          <div className="space-y-2 text-sm text-slate-700">
-            <p className="font-semibold text-slate-950">
-              {selectedWallet.user.name || selectedWallet.user.phoneNumber}
-            </p>
-            <p>Phone: {selectedWallet.user.phoneNumber}</p>
-            <p>Wallet code: <span className="font-mono">{selectedWallet.publicCode}</span></p>
-            <p>Current balance: {selectedWallet.balance} credits</p>
+          <div className="space-y-4 text-sm text-slate-700">
+            <div className="space-y-2">
+              <p className="font-semibold text-slate-950">
+                {selectedWallet.user.name || selectedWallet.user.phoneNumber}
+              </p>
+              <p>Phone: {selectedWallet.user.phoneNumber}</p>
+              <p>Current balance: {selectedWallet.balance} credits</p>
+            </div>
+            <QrCodeCard publicCode={selectedWallet.publicCode} appUrl={process.env.NEXT_PUBLIC_APP_URL} title="Customer scan QR" />
           </div>
         ) : (
-          <p className="text-sm text-slate-600">Search for a customer to fetch or create a wallet.</p>
+          <p className="text-sm text-slate-600">Search for a customer to fetch or create a wallet, then show them the QR code for scanning.</p>
         )}
       </Card>
     </div>

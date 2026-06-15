@@ -9,31 +9,45 @@ async function main() {
 
   const owner = await prisma.user.upsert({
     where: { phoneNumber: normalizePhoneNumber("+6590000001") },
-    update: { passwordHash, name: "Demo Owner" },
+    update: { passwordHash, name: "Demo Owner", isSuperAdmin: false },
     create: {
       phoneNumber: normalizePhoneNumber("+6590000001"),
       passwordHash,
-      name: "Demo Owner"
+      name: "Demo Owner",
+      isSuperAdmin: false
     }
   });
 
   const staff = await prisma.user.upsert({
     where: { phoneNumber: normalizePhoneNumber("+6590000002") },
-    update: { passwordHash, name: "Demo Staff" },
+    update: { passwordHash, name: "Demo Staff", isSuperAdmin: false },
     create: {
       phoneNumber: normalizePhoneNumber("+6590000002"),
       passwordHash,
-      name: "Demo Staff"
+      name: "Demo Staff",
+      isSuperAdmin: false
     }
   });
 
   const customer = await prisma.user.upsert({
     where: { phoneNumber: normalizePhoneNumber("+6590000003") },
-    update: { passwordHash, name: "Demo Customer" },
+    update: { passwordHash, name: "Demo Customer", isSuperAdmin: false },
     create: {
       phoneNumber: normalizePhoneNumber("+6590000003"),
       passwordHash,
-      name: "Demo Customer"
+      name: "Demo Customer",
+      isSuperAdmin: false
+    }
+  });
+
+  await prisma.user.upsert({
+    where: { phoneNumber: normalizePhoneNumber("+6590000004") },
+    update: { passwordHash, name: "Demo Superadmin", isSuperAdmin: true },
+    create: {
+      phoneNumber: normalizePhoneNumber("+6590000004"),
+      passwordHash,
+      name: "Demo Superadmin",
+      isSuperAdmin: true
     }
   });
 

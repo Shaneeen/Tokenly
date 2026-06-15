@@ -6,10 +6,23 @@
   color-scheme: light;
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  @apply bg-slate-50 text-slate-950;
+  @apply bg-slate-950 text-slate-950 antialiased;
+  background-image:
+    radial-gradient(circle at top left, rgba(59, 130, 246, 0.18), transparent 28%),
+    radial-gradient(circle at top right, rgba(14, 165, 233, 0.14), transparent 24%),
+    linear-gradient(180deg, #eaf4ff 0%, #f8fbff 34%, #f3f8ff 100%);
 }
 
 a {
   @apply text-inherit no-underline;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(59, 130, 246, 0.35) transparent;
 }

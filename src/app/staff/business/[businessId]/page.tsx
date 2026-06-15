@@ -1,7 +1,7 @@
 import { Card, ErrorBanner, SuccessBanner } from "@/components/ui";
 import { requireBusinessMember } from "@/lib/auth";
 import { getBusinessDashboardStats } from "@/lib/data";
-import { formatCredits, formatDateTime } from "@/lib/utils";
+import { formatCredits, formatDateTime, formatSignedCredits, formatTransactionType } from "@/lib/utils";
 
 export default async function BusinessDashboardPage({
   params,
@@ -41,11 +41,13 @@ export default async function BusinessDashboardPage({
                   <p className="font-semibold text-slate-950">
                     {transaction.wallet.user.name || transaction.wallet.user.phoneNumber}
                   </p>
-                  <p className="text-sm text-slate-600">{transaction.type}</p>
+                  <p className="text-sm text-slate-600">{formatTransactionType(transaction.type)}</p>
+                  <p className="text-sm text-slate-500">
+                    Handled by {transaction.actorUser?.name || transaction.actorUser?.phoneNumber || "System"}
+                  </p>
                 </div>
                 <p className={transaction.amount > 0 ? "font-semibold text-brand-700" : "font-semibold text-orange-600"}>
-                  {transaction.amount > 0 ? "+" : ""}
-                  {formatCredits(transaction.amount)}
+                  {formatSignedCredits(transaction.amount)}
                 </p>
               </div>
               <p className="mt-1 text-sm text-slate-600">

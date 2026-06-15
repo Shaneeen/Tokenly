@@ -37,7 +37,7 @@ export default async function SettingsPage({
               className="min-h-12 w-full rounded-2xl border border-slate-300 bg-white px-4 text-sm outline-none"
               required
             >
-              {Object.values(BusinessRole).map((role) => (
+              {[BusinessRole.OWNER, BusinessRole.STAFF].map((role) => (
                 <option key={role} value={role}>
                   {role}
                 </option>

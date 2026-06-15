@@ -11,7 +11,7 @@ export default async function AdjustmentsPage({
   params: { businessId: string };
   searchParams: { error?: string; success?: string };
 }) {
-  await requireBusinessRole(params.businessId, [BusinessRole.OWNER, BusinessRole.MANAGER]);
+  await requireBusinessRole(params.businessId, [BusinessRole.OWNER]);
   const wallets = await prisma.wallet.findMany({
     where: { businessId: params.businessId },
     include: { user: true },

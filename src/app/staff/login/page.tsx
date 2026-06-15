@@ -10,7 +10,7 @@ export default function StaffLoginPage({
     <PageShell>
       <div className="mx-auto w-full max-w-xl">
         <Card className="space-y-4">
-          <SectionTitle title="Staff Login" subtitle="For staff, managers, and owners." />
+          <SectionTitle title="Staff Login" subtitle="For staff, owners, and superadmins." />
           <ErrorBanner message={searchParams.error} />
           <SuccessBanner message={searchParams.success} />
           <form action={loginStaffAction} className="space-y-4">
